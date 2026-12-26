@@ -1,0 +1,88 @@
+# Operator playbooks per operational anomaly type (B2 / FR-X2).
+# Every string is validated with satim.wording.assert_clean and the PAN guard at load time.
+# sla_hours: response target for the SATIM monitoring desk (0 = no action).
+
+playbooks:
+  INTERRUPTION:
+    title: "Service interruption"
+    recommended_action: "Check TPE terminal and gateway connectivity for this merchant and open an incident with the acquiring bank if no transactions are reaching the switch."
+    checklist:
+      - "Confirm the last successful authorisation timestamp received by the switch for this merchant."
+      - "Check TPE terminal heartbeat, network link, and gateway status with the acquiring bank."
+      - "Call merchant support to confirm whether the shop is open and terminals are powered on."
+    sla_hours: 2
+
+  SPIKE_DECLINED:
+    title: "Decline rate spike"
+    recommended_action: "Inspect acquirer and switch decline codes for this merchant to identify the gateway, issuer, or terminal configuration causing the rejections."
+    checklist:
+      - "Break down declined transactions by response code and issuing bank."
+      - "Check whether other merchants on the same acquirer show declines on the same day (network-wide incident)."
+      - "Verify terminal parameters and key or certificate validity with the acquiring bank."
+    sla_hours: 2
+
+  DROP_VOLUME:
+    title: "Merchant activity drop"
+    recommended_action: "Contact the merchant and the acquiring bank to confirm whether TPE terminals and the online payment page are operating normally."
+    checklist:
+      - "Compare hourly volume with the same weekday over the previous four weeks."
+      - "Check terminal connectivity history and partial outages on the switch."
+      - "Confirm with merchant support whether a planned closure or reduced opening hours explains the drop."
+    sla_hours: 8
+
+  ATYPICAL_SURGE:
+    title: "Unusual activity surge"
+    recommended_action: "Confirm with the merchant and the acquiring bank whether a promotion, event, or delayed batch upload explains the extra volume."
+    checklist:
+      - "Check whether the surge is concentrated on one terminal, one channel, or a few hours."
+      - "Verify capacity headroom on the merchant gateway and switch for the extra volume."
+      - "Record the business reason given by the merchant in the operator note."
+    sla_hours: 8
+
+  SPIKE_AMOUNT:
+    title: "Unusual ticket amounts"
+    recommended_action: "Review the high-amount transactions with the acquiring bank and confirm with the merchant that amounts match the goods or services sold."
+    checklist:
+      - "List the largest transactions of the day and their terminals."
+      - "Check terminal amount-entry configuration and currency settings."
+    sla_hours: 4
+
+  SPIKE_CANCELLED:
+    title: "Cancellation and refund spike"
+    recommended_action: "Ask merchant support to verify terminal operation and cashier procedures, since repeated cancellations often point to a terminal or integration issue."
+    checklist:
+      - "Break down cancelled and refunded transactions by terminal and hour."
+      - "Check for duplicate submissions or timeouts on the merchant gateway."
+    sla_hours: 4
+
+  CHANNEL_SHIFT:
+    title: "Payment channel shift"
+    recommended_action: "Check whether one payment channel (TPE, e-commerce, or mobile) became unavailable and pushed customers to another."
+    checklist:
+      - "Compare today's channel shares with the merchant's usual mix."
+      - "Verify availability of the e-commerce page and mobile payment integration."
+    sla_hours: 8
+
+  MULTIVARIATE_SHIFT:
+    title: "Unusual combined activity pattern"
+    recommended_action: "Review the merchant's daily indicators on the dashboard and escalate to the acquiring bank if the pattern persists for a second day."
+    checklist:
+      - "Review volume, declines, cancellations, and active hours together on the merchant page."
+      - "Watch the next day's score before escalating."
+    sla_hours: 24
+
+  COLD_START_DEVIATION:
+    title: "New merchant deviating from category benchmark"
+    recommended_action: "Contact the newly onboarded merchant to confirm terminal installation, configuration, and expected trading volume."
+    checklist:
+      - "Confirm terminal installation date and activation status with the acquiring bank."
+      - "Compare activity with similar merchants in the same category."
+    sla_hours: 24
+
+  NORMAL:
+    title: "Normal operation"
+    recommended_action: "No action required."
+    checklist:
+      - "Keep standard monitoring."
+      - "No escalation needed."
+    sla_hours: 0

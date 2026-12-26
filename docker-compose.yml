@@ -1,0 +1,72 @@
+services:
+  pipeline:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: ["python", "-m", "satim.pipeline.run"]
+    profiles: ["jobs"]
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./outputs:/app/outputs
+      - ./config:/app/config:ro
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command:
+      [
+        "uvicorn",
+        "satim.api.main:create_app",
+        "--factory",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+      ]
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - .env
+    environment:
+      SATIM_OLLAMA_URL: ${SATIM_OLLAMA_URL:-http://ollama:11434}
+    volumes:
+      - ./data:/app/data
+      - ./outputs:/app/outputs:ro
+      - ./config:/app/config:ro
+      - ./docs:/app/docs:ro
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["llm"]
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+
+volumes:
+  ollama_models:

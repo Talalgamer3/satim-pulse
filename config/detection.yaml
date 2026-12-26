@@ -1,0 +1,244 @@
+# Anomaly detection, baseline, criticality, and forecasting configuration.
+# Business-traceable parameters (B1) live here so documents drive behavior directly.
+
+# Past-only two-pass robust baseline & cold-start peer fallback (DL-006 / ADR-007).
+baseline:
+  window_days: 28
+  min_history_days: 7
+  weekday_adjust: true
+  exclude_abs_z_above: 4.0
+  spread_floor:
+    tx_count: 3
+    amount_sum: 500
+    reject_rate: 0.02
+    cancel_rate: 0.02
+    avg_ticket: 50
+    unique_cards: 3
+    active_hours: 1
+
+signals:
+  min_primary_score: 0.30
+  peer_signal_damping: 0.75
+  s1_drop:
+    z_center: 3.0
+    z_scale: 0.8
+    drop_frac_center: 0.35
+    drop_frac_scale: 0.08
+    min_base_tx: 3.0
+    holiday_damping: 0.15
+    holiday_network_ratio_min: 0.70
+  s2_surge:
+    z_center: 3.0
+    z_scale: 0.8
+    ratio_center: 1.70
+    ratio_scale: 0.25
+    min_tx_for_ticket: 5.0
+    network_surge_damping: 0.60
+  s3_reject:
+    z_center: 3.0
+    z_scale: 0.8
+    delta_center: 0.12
+    delta_scale: 0.04
+    min_tx_center: 5.5
+    min_tx_scale: 1.0
+  s4_interruption:
+    min_base_tx_center: 3.5
+    min_base_tx_scale: 0.7
+    gap_center_hours: 6.0
+    gap_scale_hours: 0.8
+    min_base_active_hours_center: 7.5
+    min_base_active_hours_scale: 1.2
+  s5_atypical:
+    z_center: 3.5
+    z_scale: 0.8
+    min_tx_center: 5.5
+    min_tx_scale: 1.0
+  s6_cancel:
+    z_center: 3.0
+    z_scale: 0.8
+    delta_center: 0.10
+    delta_scale: 0.035
+    min_tx_center: 5.5
+    min_tx_scale: 1.0
+  s7_channel_shift:
+    window_days: 28
+    min_prior_active_days: 3
+    l1_center: 0.55
+    l1_scale: 0.10
+    min_tx_center: 6.0
+    min_tx_scale: 1.2
+  s9_peer_coldstart:
+    log_peer_ratio_center: 1.35
+    log_peer_ratio_scale: 0.30
+    reject_delta_center: 0.18
+    reject_delta_scale: 0.05
+    silence_base_tx_center: 8.0
+    silence_base_tx_scale: 1.5
+    min_tx_center: 5.5
+    min_tx_scale: 1.0
+
+unsupervised:
+  n_estimators: 200
+  max_samples: "auto"
+  contamination: 0.02
+  random_state: 42
+  features:
+    - z_tx_count
+    - z_amount_sum
+    - z_avg_ticket
+    - z_reject_rate
+    - z_cancel_rate
+    - z_unique_cards
+    - z_active_hours
+    - reject_rate
+    - cancel_rate
+    - max_gap_hours
+    - network_ratio_tx
+
+supervised_baseline:
+  n_estimators: 100
+  learning_rate: 0.05
+  max_depth: 3
+  num_leaves: 7
+  min_child_samples: 15
+  class_weight: "balanced"
+  random_state: 42
+  features:
+    - z_tx_count
+    - z_amount_sum
+    - z_avg_ticket
+    - z_reject_rate
+    - z_cancel_rate
+    - z_unique_cards
+    - z_active_hours
+    - ratio_tx_count
+    - reject_rate
+    - cancel_rate
+    - max_gap_hours
+    - has_activity
+    - is_weekend
+    - is_holiday
+    - network_ratio_tx
+    - peer_ratio_tx
+
+hybrid:
+  max_signal_weight: 0.55
+  s8_weight: 0.30
+  second_signal_boost: 0.15
+  holiday_score_cap_factor: 0.45
+  holiday_network_ratio_tolerance: 0.30
+  low_vol_gap_tx_center: 12.0
+  low_vol_gap_tx_scale: 2.5
+  low_vol_gap_floor: 0.35
+  rate_min_bad_tx_center: 4.2
+  rate_min_bad_tx_scale: 1.0
+  rate_low_count_floor: 0.45
+  systemic_reject_min_merchants: 5
+  silence_min_base_tx: 6.0
+  warmup_days: 21
+  warmup_floor: 0.78
+  persistence_prev_min: 0.42
+  persistence_curr_min: 0.38
+  persistence_boost: 0.16
+  min_episode_precision: 0.60
+  default_threshold: 0.55
+  severity_bands:
+    low: 0.55
+    medium: 0.68
+    high: 0.80
+    critical: 0.90
+
+systemic:
+  min_merchants: 3
+  member_signal_threshold: 0.5
+  min_s8_score: 0.6
+  # Policy on public holidays when the whole network moves together: suppress | flag
+  holiday_policy: suppress
+  holiday_network_ratio_max: 0.8
+
+model:
+  objective: binary
+  learning_rate: 0.05
+  num_leaves: 15
+  min_data_in_leaf: 20
+  feature_fraction: 0.8
+  bagging_fraction: 0.8
+  bagging_freq: 1
+  lambda_l2: 1.0
+  num_boost_round: 300
+  is_unbalance: true
+  seed: 42
+  deterministic: true
+  num_threads: 1
+  verbose: -1
+
+ensemble:
+  default_weight: 0.6
+  weight_grid: [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
+
+threshold:
+  min_episode_precision: 0.6
+  grid_min: 0.2
+  grid_max: 0.95
+  grid_steps: 76
+
+criticality:
+  signal_weight:
+    S1: 3
+    S2: 2
+    S3: 3
+    S4: 4
+    S5: 1
+    S6: 2
+    S7: 4
+    S8: 4
+    S9: 1
+  magnitude_bins: [0.5, 0.75, 0.9]
+  value_tier_bonus:
+    high: 1
+    medium: 0
+    low: 0
+  levels:
+    Critical: 6
+    High: 4
+    Medium: 2
+    Low: 0
+
+forecast:
+  horizon: 7
+  origins: 3
+  drop_alert_ratio: 0.5
+  peak_alert_ratio: 1.5
+  min_history: 21
+
+triage:
+  anomaly_score: 40.0
+  severity_points: 25.0
+  value_tier_points: 20.0
+  type_urgency_points: 5.0
+  severity_weight:
+    critical: 1.0
+    high: 0.78
+    medium: 0.52
+    low: 0.25
+    none: 0.0
+  value_tier_weight:
+    high: 1.0
+    medium: 0.7
+    low: 0.4
+  type_urgency_weight:
+    INTERRUPTION: 1.0
+    SPIKE_DECLINED: 0.90
+    SPIKE_AMOUNT: 0.75
+    SPIKE_CANCELLED: 0.75
+    DROP_VOLUME: 0.65
+    ATYPICAL_SURGE: 0.65
+    CHANNEL_SHIFT: 0.55
+    MULTIVARIATE_SHIFT: 0.50
+    COLD_START_DEVIATION: 0.45
+  episode_persistence_bonus:
+    per_extra_day: 2.0
+    max_bonus: 10.0
+  priority_bands:
+    P1: 75.0
+    P2: 50.0

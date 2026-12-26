@@ -1,0 +1,39 @@
+# Operational wording policy (B4 / NFR-4 / FR-E4).
+# Enforced across explanations, label scrubbing, API outputs, assistant replies, and UI bundle.
+
+forbidden:
+  - fraud
+  - fraudulent
+  - fraudster
+  - fraude
+  - frauduleux
+  - frauduleuse
+  - scam
+  - arnaque
+  - theft
+  - vol de carte
+  - criminal
+  - suspicious
+  - suspect
+  - money laundering
+  - blanchiment
+
+label_scrub:
+  "(?i)fraud\\w*": "irregular activity"
+  "(?i)suspect\\w*": "unusual"
+  "(?i)suspicious\\w*": "unusual"
+  "(?i)scam\\w*": "irregular activity"
+  "(?i)arnaque\\w*": "irregular activity"
+  "(?i)theft\\w*": "irregular activity"
+  "(?i)vol[\\s_-]+de[\\s_-]+carte": "irregular activity"
+  "(?i)criminal\\w*": "irregular activity"
+  "(?i)money[\\s_-]+laundering": "irregular activity"
+  "(?i)blanchiment\\w*": "irregular activity"
+
+preferred:
+  anomaly: "unusual activity"
+  rejected: "declined"
+  outage: "service interruption"
+  interruption: "activity interruption"
+  surge: "unusual surge"
+  drop: "activity drop"

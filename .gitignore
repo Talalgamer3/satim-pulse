@@ -1,0 +1,41 @@
+# Secrets & local environment
+.env
+
+# Data & generated stores
+data/raw/*
+data/processed/*
+outputs/*
+*.duckdb
+*.duckdb.tmp
+*.duckdb.wal
+*.sqlite
+*.sqlite-journal
+
+# Spec PDFs
+docs/specs/*.pdf
+*.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/playwright-report/
+frontend/test-results/
+
+# OS / Editor
+.DS_Store
+Thumbs.db

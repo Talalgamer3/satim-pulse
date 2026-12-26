@@ -1,0 +1,43 @@
+# Cleaning rules matching the synthetic fixture vocabulary (backend/tests/fixtures/synth.py).
+
+status_map:
+  approved: approved
+  rejected_technical: rejected_technical
+  rejected_insufficient_funds: rejected_insufficient_funds
+  cancelled: cancelled
+
+status_group:
+  approved: approved
+  rejected_technical: rejected
+  rejected_insufficient_funds: rejected
+  cancelled: cancelled
+
+channel_map:
+  pos: POS
+  ecom: ECOM
+  mobile: MOBILE
+
+category_map:
+  fuel: Fuel
+  grocery: Grocery
+  telecom: Telecom
+
+date_formats:
+  - "%Y-%m-%d %H:%M:%S"
+  - "%Y-%m-%dT%H:%M:%S"
+  - "%Y-%m-%d"
+
+windows:
+  train: ["2026-09-01", "2026-10-24"]
+  test: ["2026-10-25", "2026-11-13"]
+
+duplicate_keys:
+  - merchant_id
+  - masked_pan
+  - ts
+  - amount
+  - channel
+  - status
+
+non_positive_amount: drop
+category_conflict: majority

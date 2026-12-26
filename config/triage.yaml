@@ -1,0 +1,46 @@
+# Operational triage (E3) grouping, ranking weights, and per-signal owner/actions (B1/B4).
+
+grouping:
+  window_days: 1
+  min_systemic_merchants: 3
+
+ranking:
+  weights:
+    impact: 0.45
+    urgency: 0.25
+    confidence: 0.15
+    actionability: 0.15
+  urgency_by_status:
+    ongoing: 1.0
+    recovering: 0.6
+    resolved: 0.2
+  critical_urgency_multiplier: 1.2
+
+actions:
+  S1:
+    owner: "Merchant Relations"
+    action: "Call the merchant to confirm whether the shop is operating normally."
+  S2:
+    owner: "Merchant Relations"
+    action: "Verify whether a planned promotion or bulk settlement explains the surge."
+  S3:
+    owner: "Gateway Operations"
+    action: "Check gateway and acquirer decline codes for this merchant since {gap_start}."
+  S4:
+    owner: "Terminal & Network Support"
+    action: "Contact the acquiring bank's terminal support."
+  S5:
+    owner: "Monitoring Desk"
+    action: "Review the merchant's hourly and channel breakdown for operational changes."
+  S6:
+    owner: "Gateway Operations"
+    action: "Check recent reversal and timeout logs on the payment gateway."
+  S7:
+    owner: "Gateway Operations"
+    action: "Check the {top_channel} channel connector."
+  S8:
+    owner: "Incident Manager"
+    action: "Open a network incident for the {scope} scope."
+  S9:
+    owner: "Merchant Onboarding"
+    action: "Confirm terminal activation and onboarding settings with the merchant."

@@ -1,0 +1,73 @@
+# Data cleaning & normalization rules derived from official dataset EDA (docs/eda.md, DL-003).
+
+status_map:
+  accepted: approved
+  approved: approved
+  declined: declined
+  rejected: declined
+  rejected_technical: rejected_technical
+  rejected_insufficient_funds: rejected_insufficient_funds
+  cancelled: cancelled
+  canceled: cancelled
+  refunded: refunded
+
+status_group:
+  approved: approved
+  declined: rejected
+  rejected_technical: rejected
+  rejected_insufficient_funds: rejected
+  cancelled: cancelled
+  refunded: cancelled
+
+channel_map:
+  "e-commerce (cib / edahabia)": ECOM
+  ecom: ECOM
+  e-commerce: ECOM
+  ecommerce: ECOM
+  "tpe / pos terminal": POS
+  pos: POS
+  tpe: POS
+  "mobile app": MOBILE
+  mobile: MOBILE
+  "contactless / nfc": NFC
+  nfc: NFC
+  contactless: NFC
+  "bank transfer / virement": TRANSFER
+  transfer: TRANSFER
+  virement: TRANSFER
+
+category_map:
+  "food & dining": "Food & Dining"
+  "retail & apparel": "Retail & Apparel"
+  "electronics & tech": "Electronics & Tech"
+  "groceries & supermarkets": "Groceries & Supermarkets"
+  "digital services & telecom": "Digital Services & Telecom"
+  "healthcare & pharmacy": "Healthcare & Pharmacy"
+  "travel & hospitality": "Travel & Hospitality"
+
+date_formats:
+  - "%Y-%m-%d %H:%M:%S"
+  - "%Y-%m-%dT%H:%M:%S"
+  - "%Y-%m-%d %H:%M"
+  - "%d/%m/%Y %H:%M:%S"
+  - "%Y/%m/%d %H:%M:%S"
+  - "%Y-%m-%d"
+
+windows:
+  train: ["2026-09-01", "2026-10-24"]
+  test: ["2026-10-25", "2026-11-13"]
+
+duplicate_keys:
+  - merchant_id
+  - masked_pan
+  - ts
+  - amount
+  - channel
+  - status
+
+# Empirical EDA proof: 0/43 negative rows pair with an accepted row; real refunds use
+# positive amounts with status="Refunded", while 82/86 non-positive rows have status="Accepted".
+non_positive_amount: drop
+
+# Empirical EDA proof: 0/36 merchants have conflicting non-empty categories; imputes all 667 blanks.
+category_conflict: majority
